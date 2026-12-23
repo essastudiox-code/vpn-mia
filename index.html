@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<title>VPN MIA: подключить устройство</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root { --bg:#14101f; --card:#211a33; --line:#3a2f57; --text:#f6f3ff; --dim:#b3a8cf; --accent:#a66bff; --on:#170a2e; }
+* { box-sizing:border-box; }
+[hidden] { display:none !important; }
+body { margin:0; background:var(--bg); color:var(--text); font:16px/1.45 -apple-system,system-ui,Roboto,"Segoe UI",sans-serif; }
+main { max-width:460px; margin:0 auto; padding:20px 18px calc(28px + env(safe-area-inset-bottom)); }
+.brand { padding:26px 22px; border-radius:22px; background:linear-gradient(135deg,#7a3df0,#d26be8); }
+.brand b { display:block; font-size:30px; line-height:1.1; letter-spacing:-.02em; }
+.brand span { display:block; margin-top:6px; color:#f7eaff; }
+h1 { margin:26px 0 6px; font-size:24px; line-height:1.2; text-wrap:balance; }
+p { margin:0; color:var(--dim); }
+.row { display:flex; align-items:center; justify-content:space-between; gap:12px; margin:22px 0 12px; font-weight:600; }
+select, .btn { font:inherit; color:var(--text); background:var(--card); border:1px solid var(--line); border-radius:14px; }
+select { padding:11px 14px; min-width:150px; }
+.app { display:flex; align-items:center; gap:14px; padding:14px; background:var(--card); border:1.5px solid var(--accent); border-radius:16px; }
+.app i { flex:none; width:44px; height:44px; border-radius:12px; background:#0b0813; display:grid; place-items:center; font:800 22px/1 system-ui; }
+.app div { flex:1; } .app b, .app small { display:block; } .app small { color:var(--dim); }
+.btn { display:block; width:100%; margin-top:12px; padding:15px; text-align:center; font-weight:600; cursor:pointer; }
+.main { background:var(--accent); border-color:var(--accent); color:var(--on); }
+.btn:active { opacity:.8; } :focus-visible { outline:3px solid #fff; outline-offset:2px; }
+.note { margin-top:12px; padding:13px 15px; border-radius:14px; background:#2c2145; color:var(--text); }
+h2 { margin:28px 0 12px; font-size:19px; line-height:1.25; }
+ol { margin:14px 0 0; padding-left:22px; } li { margin:8px 0; }
+</style>
+</head>
+<body>
+<main id="page">
+  <div class="brand"><b>VPN MIA</b><span>Быстрый и приватный VPN</span></div>
+  <h1>Подключить устройство</h1>
+  <p>Сначала установите приложение Happ, затем вернитесь в бот и добавьте в него VPN.</p>
+  <div class="row"><label for="os">Ваше устройство</label>
+    <select id="os">
+      <option value="iphone">iPhone</option><option value="android">Android</option>
+      <option value="windows">Windows</option><option value="mac">Mac</option>
+    </select></div>
+  <h2>Шаг 1. Скачайте Happ</h2>
+  <div class="app"><i aria-hidden="true">H</i><div><b>Happ</b><small>Бесплатное приложение для подключения</small></div></div>
+  <button class="btn main" id="download">⬇️ Скачать Happ</button>
+  <button class="btn" id="region" hidden>🌍 Нет в вашем App Store?</button>
+  <p class="note" id="hint"></p>
+  <h2>Шаг 2. Подключите VPN</h2>
+  <p class="note">Установили Happ? Вернитесь в бот и нажмите «🔗 Добавить VPN в Happ».</p>
+  <button class="btn main" id="back">⬅️ Вернуться в бот</button>
+  <button class="btn" id="connect">Подключить через Happ</button>
+  <p class="note" id="status" role="status" hidden></p>
+  <button class="btn" id="copy">Скопировать ссылку</button>
+  <button class="btn" id="steps" aria-expanded="false" aria-controls="guide">Пошаговая настройка</button>
+  <ol id="guide" hidden>
+    <li>Нажмите «Скачать Happ» и установите приложение.</li>
+    <li>Вернитесь в бот и нажмите «🔗 Добавить VPN в Happ».</li>
+    <li>Скопируйте ссылку, в Happ нажмите «+» и вставьте её.</li>
+    <li>Включите VPN в Happ.</li>
+  </ol>
+  <button class="btn" id="support" hidden>💬 Связаться с поддержкой</button>
+</main>
+<main id="opener" hidden>
+  <div class="brand"><b>VPN MIA</b><span>Открываем Happ</span></div>
+  <h1>Добавить VPN в Happ</h1>
+  <p>Если приложение не открылось само, нажмите кнопку.</p>
+  <a class="btn main" id="open" style="text-decoration:none">Открыть Happ</a>
+</main>
+<script>
+const HAPP = "https://github.com/Happ-proxy/";
+const LINKS = {
+  iphone: "https://apps.apple.com/us/app/happ-proxy-utility/id6504287215",
+  android: HAPP + "happ-android/releases/latest/download/Happ.apk",
+  windows: HAPP + "happ-desktop/releases/latest/download/setup-Happ.x64.exe",
+  mac: HAPP + "happ-desktop/releases/latest/download/Happ.macOS.universal.dmg",
+};
+const REGION = "https://happ.info/ru/apple-region/";
+const HINTS = {
+  iphone: "В российском App Store этого приложения нет, нужен Apple ID другой страны.",
+  android: "Откройте скачанный файл и разрешите установку, если телефон спросит.",
+  windows: "Откройте скачанный файл и следуйте подсказкам.",
+  mac: "Откройте скачанный файл и перенесите Happ в «Программы».",
+};
+const $ = id => document.getElementById(id);
+const tg = window.Telegram && Telegram.WebApp;
+const inTelegram = Boolean(tg && tg.initData);
+const query = new URLSearchParams(location.search);
+// принимаем только https-ссылку подписки, чтобы через страницу нельзя было открыть что-то чужое
+const safe = v => { try { return new URL(v).protocol === "https:" ? v : null; } catch { return null; } };
+const openLink = url => inTelegram ? tg.openLink(url) : window.open(url, "_blank", "noopener");
+const say = text => { $("status").textContent = text; $("status").hidden = false; };
+
+function detect() {
+  const p = inTelegram ? tg.platform : "", ua = navigator.userAgent;
+  if (p === "ios" || /iPhone|iPad/.test(ua)) return "iphone";
+  if (p.startsWith("android") || /Android/.test(ua)) return "android";
+  if (p === "macos" || /Mac/.test(ua)) return "mac";
+  return "windows";
+}
+function show() {
+  const os = $("os").value;
+  $("hint").textContent = HINTS[os];
+  $("download").textContent = "⬇️ Скачать Happ для " + $("os").selectedOptions[0].text;
+  $("region").hidden = os !== "iphone";
+}
+
+const handoff = safe(new URLSearchParams(location.hash.slice(1)).get("add"));
+if (handoff) {
+  // страница открыта в обычном браузере: Telegram сам не умеет открывать happ://
+  $("page").hidden = true; $("opener").hidden = false;
+  $("open").href = "happ://add/" + handoff;
+  location.href = $("open").href;
+} else {
+  if (inTelegram) { tg.ready(); tg.expand(); }
+  const sub = safe(query.get("sub")), support = query.get("support") || "";
+  const TEST = "🧪 Тестовая версия: настоящая ссылка появится, когда подключим VPN-сервер.";
+  $("os").value = detect(); show();
+  $("os").onchange = show;
+  $("download").onclick = () => openLink(LINKS[$("os").value]);
+  $("region").onclick = () => openLink(REGION);
+  $("connect").onclick = () => sub
+    ? openLink(location.origin + location.pathname + "#add=" + encodeURIComponent(sub)) : say(TEST);
+  $("back").onclick = () => inTelegram ? tg.close() : say("Вернитесь в Telegram, в бот VPN MIA.");
+  $("copy").onclick = async () => {
+    if (!sub) return say(TEST);
+    try { await navigator.clipboard.writeText(sub); say("Ссылка скопирована. Вставьте её в Happ."); }
+    catch { say("Не получилось скопировать. Нажмите «Подключить через Happ»."); }
+  };
+  $("steps").onclick = () => {
+    $("guide").hidden = !$("guide").hidden;
+    $("steps").setAttribute("aria-expanded", String(!$("guide").hidden));
+  };
+  if (/^\w{5,32}$/.test(support)) {
+    $("support").hidden = false;
+    $("support").onclick = () => inTelegram ? tg.openTelegramLink("https://t.me/" + support)
+                                            : openLink("https://t.me/" + support);
+  }
+}
+</script>
+</body>
+</html>
