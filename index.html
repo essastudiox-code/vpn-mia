@@ -26,7 +26,7 @@ select { padding:11px 14px; min-width:150px; }
 .btn { display:block; width:100%; margin-top:12px; padding:15px; text-align:center; font-weight:600; cursor:pointer; }
 .main { background:var(--accent); border-color:var(--accent); color:var(--on); }
 .btn:active { opacity:.8; } :focus-visible { outline:3px solid #fff; outline-offset:2px; }
-.note { margin-top:12px; padding:13px 15px; border-radius:14px; background:#2c2145; color:var(--text); }
+.note { overflow-wrap:anywhere; margin-top:12px; padding:13px 15px; border-radius:14px; background:#2c2145; color:var(--text); }
 h2 { margin:28px 0 12px; font-size:19px; line-height:1.25; }
 ol { margin:14px 0 0; padding-left:22px; } li { margin:8px 0; }
 </style>
@@ -91,7 +91,7 @@ const HINTS = {
   mac: "Откройте скачанный файл и перенесите Happ в «Программы».",
   linux: "Файл .deb подходит для Ubuntu и Debian, .rpm для Fedora.",
   appletv: "На Apple TV откройте App Store и найдите «Happ - Proxy Utility for TV». Happ нужен и на телефоне: с него вы передадите VPN на телевизор по QR-коду.",
-  androidtv: "Откройте файл на телевизоре и разрешите установку. Happ нужен и на телефоне: с него вы передадите VPN на телевизор по QR-коду.",
+  androidtv: "На телевизоре откройте браузер и введите адрес " + location.host + location.pathname.replace(/[^/]*$/, "") + "tv . Нажмите там «Скачать», откройте файл и разрешите установку. Кнопка выше скачает файл на это устройство. Happ нужен и на телефоне: с него вы передадите VPN на телевизор по QR-коду.",
 };
 const $ = id => document.getElementById(id);
 const tg = window.Telegram && Telegram.WebApp;
