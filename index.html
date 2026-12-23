@@ -38,12 +38,15 @@ ol { margin:14px 0 0; padding-left:22px; } li { margin:8px 0; }
   <p>Сначала установите приложение Happ, затем вернитесь в бот и добавьте в него VPN.</p>
   <div class="row"><label for="os">Ваше устройство</label>
     <select id="os">
-      <option value="iphone">iPhone</option><option value="android">Android</option>
-      <option value="windows">Windows</option><option value="mac">Mac</option>
+      <option value="iphone">iPhone / iPad</option><option value="android">Android</option>
+      <option value="mac">macOS</option><option value="windows">Windows</option>
+      <option value="linux">Linux</option><option value="appletv">Apple TV</option>
+      <option value="androidtv">Android TV</option>
     </select></div>
   <h2>Шаг 1. Скачайте Happ</h2>
   <div class="app"><i aria-hidden="true">H</i><div><b>Happ</b><small>Бесплатное приложение для подключения</small></div></div>
   <button class="btn main" id="download">⬇️ Скачать Happ</button>
+  <button class="btn" id="rpm" hidden>⬇️ Скачать для Fedora (.rpm)</button>
   <button class="btn" id="region" hidden>🌍 Нет в вашем App Store?</button>
   <p class="note" id="hint"></p>
   <h2>Шаг 2. Подключите VPN</h2>
@@ -57,6 +60,7 @@ ol { margin:14px 0 0; padding-left:22px; } li { margin:8px 0; }
     <li>Нажмите «Скачать Happ» и установите приложение.</li>
     <li>Вернитесь в бот и нажмите «🔗 Добавить VPN в Happ».</li>
     <li>Скопируйте ссылку, в Happ нажмите «+» и вставьте её.</li>
+    <li id="tv" hidden>Откройте Happ на телевизоре, отсканируйте QR-код в Happ на телефоне и отправьте VPN. Телефон и телевизор должны быть в одной сети Wi-Fi.</li>
     <li>Включите VPN в Happ.</li>
   </ol>
   <button class="btn" id="support" hidden>💬 Связаться с поддержкой</button>
@@ -74,13 +78,20 @@ const LINKS = {
   android: HAPP + "happ-android/releases/latest/download/Happ.apk",
   windows: HAPP + "happ-desktop/releases/latest/download/setup-Happ.x64.exe",
   mac: HAPP + "happ-desktop/releases/latest/download/Happ.macOS.universal.dmg",
+  linux: HAPP + "happ-desktop/releases/latest/download/Happ.linux.x64.deb",
+  appletv: "https://apps.apple.com/app/id6748297274",
+  androidtv: HAPP + "happ-android/releases/latest/download/Happ.apk",
 };
+const RPM = HAPP + "happ-desktop/releases/latest/download/Happ.linux.x64.rpm";
 const REGION = "https://happ.info/ru/apple-region/";
 const HINTS = {
   iphone: "В российском App Store этого приложения нет, нужен Apple ID другой страны.",
   android: "Откройте скачанный файл и разрешите установку, если телефон спросит.",
   windows: "Откройте скачанный файл и следуйте подсказкам.",
   mac: "Откройте скачанный файл и перенесите Happ в «Программы».",
+  linux: "Файл .deb подходит для Ubuntu и Debian, .rpm для Fedora.",
+  appletv: "На Apple TV откройте App Store и найдите «Happ - Proxy Utility for TV». Happ нужен и на телефоне: с него вы передадите VPN на телевизор по QR-коду.",
+  androidtv: "Откройте файл на телевизоре и разрешите установку. Happ нужен и на телефоне: с него вы передадите VPN на телевизор по QR-коду.",
 };
 const $ = id => document.getElementById(id);
 const tg = window.Telegram && Telegram.WebApp;
@@ -96,13 +107,15 @@ function detect() {
   if (p === "ios" || /iPhone|iPad/.test(ua)) return "iphone";
   if (p.startsWith("android") || /Android/.test(ua)) return "android";
   if (p === "macos" || /Mac/.test(ua)) return "mac";
-  return "windows";
+  return /Linux/.test(ua) ? "linux" : "windows";
 }
 function show() {
   const os = $("os").value;
   $("hint").textContent = HINTS[os];
   $("download").textContent = "⬇️ Скачать Happ для " + $("os").selectedOptions[0].text;
   $("region").hidden = os !== "iphone";
+  $("rpm").hidden = os !== "linux";
+  $("tv").hidden = !os.endsWith("tv");
 }
 
 const handoff = safe(new URLSearchParams(location.hash.slice(1)).get("add"));
@@ -118,6 +131,7 @@ if (handoff) {
   $("os").value = detect(); show();
   $("os").onchange = show;
   $("download").onclick = () => openLink(LINKS[$("os").value]);
+  $("rpm").onclick = () => openLink(RPM);
   $("region").onclick = () => openLink(REGION);
   $("connect").onclick = () => sub
     ? openLink(location.origin + location.pathname + "#add=" + encodeURIComponent(sub)) : say(TEST);
