@@ -118,7 +118,8 @@ function show() {
   $("tv").hidden = !os.endsWith("tv");
 }
 
-const handoff = safe(new URLSearchParams(location.hash.slice(1)).get("add"));
+const FIRST_HASH = location.hash;
+const handoff = safe(new URLSearchParams(FIRST_HASH.slice(1)).get("add"));
 if (handoff) {
   // страница открыта в обычном браузере: Telegram сам не умеет открывать happ://
   $("page").hidden = true; $("opener").hidden = false;
@@ -126,18 +127,22 @@ if (handoff) {
   location.href = $("open").href;
 } else {
   if (inTelegram) { tg.ready(); tg.expand(); }
-  const sub = safe(query.get("sub")), support = query.get("support") || "";
-  const TEST = "🧪 Тестовая версия: настоящая ссылка появится, когда подключим VPN-сервер.";
+  // личная ссылка приходит после #, чтобы её не видел сайт; Telegram дописывает туда же свои данные
+  const sent = /(?:^#|&)sub=([^&?]*)/.exec(FIRST_HASH);
+  let sub = null;
+  try { sub = sent && safe(decodeURIComponent(sent[1])); } catch {}
+  const support = query.get("support") || "";
+  const NO_LINK = "Ссылка появится после оплаты подписки. Уже оплатили? Откройте в боте /start и нажмите «Подключить VPN» ещё раз.";
   $("os").value = detect(); show();
   $("os").onchange = show;
   $("download").onclick = () => openLink(LINKS[$("os").value]);
   $("rpm").onclick = () => openLink(RPM);
   $("region").onclick = () => openLink(REGION);
   $("connect").onclick = () => sub
-    ? openLink(location.origin + location.pathname + "#add=" + encodeURIComponent(sub)) : say(TEST);
+    ? openLink(location.origin + location.pathname + "#add=" + encodeURIComponent(sub)) : say(NO_LINK);
   $("back").onclick = () => inTelegram ? tg.close() : say("Вернитесь в Telegram, в бот VPN MIA.");
   $("copy").onclick = async () => {
-    if (!sub) return say(TEST);
+    if (!sub) return say(NO_LINK);
     try { await navigator.clipboard.writeText(sub); say("Ссылка скопирована. Вставьте её в Happ."); }
     catch { say("Не получилось скопировать. Нажмите «Подключить через Happ»."); }
   };
