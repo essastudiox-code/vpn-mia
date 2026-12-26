@@ -35,7 +35,7 @@ ol { margin:14px 0 0; padding-left:22px; } li { margin:8px 0; }
 <main id="page">
   <div class="brand"><b>VPN MIA</b><span>Быстрый и приватный VPN с функцией прокси</span></div>
   <h1>Подключить устройство</h1>
-  <p>Сначала установите приложение Happ, затем вернитесь в бот и добавьте в него VPN.</p>
+  <p id="lead">Сначала установите приложение Happ, затем вернитесь в бот и добавьте в него VPN.</p>
   <div class="row"><label for="os">Ваше устройство</label>
     <select id="os">
       <option value="iphone">iPhone / iPad</option><option value="android">Android</option>
@@ -50,7 +50,7 @@ ol { margin:14px 0 0; padding-left:22px; } li { margin:8px 0; }
   <button class="btn" id="region" hidden>🌍 Нет в вашем App Store?</button>
   <p class="note" id="hint"></p>
   <h2>Шаг 2. Подключите VPN</h2>
-  <p class="note">Установили Happ? Вернитесь в бот и нажмите «🔗 Добавить VPN в Happ».</p>
+  <p class="note" id="step2">Установили Happ? Вернитесь в бот и нажмите «🔗 Добавить VPN в Happ».</p>
   <button class="btn main" id="back">⬅️ Вернуться в бот</button>
   <button class="btn" id="connect">Подключить через Happ</button>
   <p class="note" id="status" role="status" hidden></p>
@@ -58,8 +58,8 @@ ol { margin:14px 0 0; padding-left:22px; } li { margin:8px 0; }
   <button class="btn" id="steps" aria-expanded="false" aria-controls="guide">Пошаговая настройка</button>
   <ol id="guide" hidden>
     <li>Нажмите «Скачать Happ» и установите приложение.</li>
-    <li>Вернитесь в бот и нажмите «🔗 Добавить VPN в Happ».</li>
-    <li>Скопируйте ссылку, в Happ нажмите «+» и вставьте её.</li>
+    <li id="how1">Вернитесь в бот и нажмите «🔗 Добавить VPN в Happ».</li>
+    <li id="how2">Скопируйте ссылку, в Happ нажмите «+» и вставьте её.</li>
     <li id="tv" hidden>Откройте Happ на телевизоре, отсканируйте QR-код в Happ на телефоне и отправьте VPN. Телефон и телевизор должны быть в одной сети Wi-Fi.</li>
     <li>Включите VPN в Happ.</li>
   </ol>
@@ -133,6 +133,14 @@ if (handoff) {
   try { sub = sent && safe(decodeURIComponent(sent[1])); } catch {}
   const support = query.get("support") || "";
   const NO_LINK = "Ссылка появится после оплаты подписки. Уже оплатили? Откройте в боте /start и нажмите «Подключить VPN» ещё раз.";
+  if (sub) {  // подписка есть: подключаем прямо отсюда, в бот возвращаться не нужно
+    $("lead").textContent = "Установите приложение Happ, вернитесь сюда и подключите VPN одной кнопкой.";
+    $("step2").textContent = "Установили Happ? Нажмите «Подключить через Happ», VPN добавится сам.";
+    $("how1").textContent = "Вернитесь на эту страницу и нажмите «Подключить через Happ».";
+    $("how2").textContent = "Если Happ не открылся, нажмите «Скопировать ссылку», в Happ нажмите «+» и вставьте её.";
+    $("connect").className = "btn main"; $("back").className = "btn";
+    $("back").before($("connect"));
+  }
   $("os").value = detect(); show();
   $("os").onchange = show;
   $("download").onclick = () => openLink(LINKS[$("os").value]);
